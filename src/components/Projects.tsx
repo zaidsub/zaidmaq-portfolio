@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
-import { projects, type ProjectCategory } from "../data";
+import { projects, type Project, type ProjectCategory } from "../data";
 import { Section } from "./Section";
+import { ProjectTile } from "./ProjectTile";
 
 type Filter = "All" | ProjectCategory;
+type Props = { onOpen: (p: Project) => void };
 
-export function Projects() {
+export function Projects({ onOpen }: Props) {
   const categories = useMemo<Filter[]>(
     () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
     []
@@ -14,7 +16,7 @@ export function Projects() {
   const shown = filter === "All" ? projects : projects.filter((p) => p.category === filter);
 
   return (
-    <Section id="projects" kicker="Projects" title="Selected work">
+    <Section id="projects" kicker="Selected work" title={<>Things I've <em>built</em></>}>
       <div className="filters reveal" role="tablist">
         {categories.map((c) => (
           <button
@@ -31,23 +33,20 @@ export function Projects() {
 
       <div className="project-grid" key={filter}>
         {shown.map((p, i) => (
-          <article key={p.title} className="card card-hover project fade-in" style={{ animationDelay: `${i * 50}ms` }}>
-            <div className="project-top">
-              <span className="category">{p.category}</span>
-              {p.status && <span className="status">{p.status}</span>}
+          <button key={p.title} className="project fade-in" style={{ animationDelay: `${i * 50}ms` }} onClick={() => onOpen(p)}>
+            <div className="project-visual">
+              <ProjectTile project={p} compact />
+              <span className="project-open">View details <FiArrowUpRight /></span>
             </div>
-            <h3>{p.title}</h3>
-            <p>{p.desc}</p>
-            {p.highlight && <p className="highlight">{p.highlight}</p>}
-            <div className="tags">
-              {p.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+            <div className="project-meta">
+              <div className="project-top">
+                <h3>{p.title}</h3>
+                {p.status && <span className="status">{p.status}</span>}
+              </div>
+              <p>{p.desc}</p>
+              <div className="tags">{p.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>
             </div>
-            {p.link && (
-              <a className="project-link" href={p.link} target="_blank" rel="noreferrer">
-                View project <FiArrowUpRight />
-              </a>
-            )}
-          </article>
+          </button>
         ))}
       </div>
     </Section>

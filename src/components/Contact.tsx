@@ -17,23 +17,26 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="section contact">
-      <div className="contact-box reveal">
+    <section id="contact" className="contact">
+      <div className="contact-inner reveal">
         <span className="kicker">Contact</span>
-        <h2>Let's work together.</h2>
-        <p>Open to roles, projects and partnerships.</p>
+        <h2>Have an idea worth building? <em>Let's talk.</em></h2>
+        <p>Open to roles, projects and partnerships in AI, IoT and data.</p>
         <div className="contact-actions">
-          <a className="btn btn-primary" href={`mailto:${profile.email}`}><FiMail /> Send an email</a>
-          <button className="btn btn-secondary" onClick={copy}>
+          <a className="btn btn-light" href={`mailto:${profile.email}`}><FiMail /> Send an email</a>
+          <button className="btn btn-outline-light" onClick={copy}>
             {copied ? <><FiCheck /> Copied!</> : <><FiCopy /> {profile.email}</>}
           </button>
         </div>
-        <div className="socials">
+        <div className="socials socials-light">
           <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
         </div>
       </div>
-      <footer className="footer">© {new Date().getFullYear()} {profile.name} · Built with React & TypeScript</footer>
+      <footer className="footer">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <span>Madrid · Built with React & TypeScript</span>
+      </footer>
     </section>
   );
 }

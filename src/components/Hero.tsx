@@ -1,47 +1,40 @@
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { FiMail, FiMapPin, FiArrowRight } from "react-icons/fi";
-import { glance, profile } from "../data";
-import { useTypewriter } from "../hooks/useTypewriter";
+import { FiArrowRight, FiMail } from "react-icons/fi";
+import { profile, type Project } from "../data";
+import { Ribbon } from "./Ribbon";
 
-export function Hero() {
-  const role = useTypewriter(profile.roles);
+type Props = { onOpen: (p: Project) => void };
 
+export function Hero({ onOpen }: Props) {
   return (
     <section id="home" className="hero">
-      <div className="hero-content">
-        <p className="eyebrow reveal">
-          <span className="status-dot" /> Open to opportunities · <FiMapPin /> {profile.location}
-        </p>
-        <h1 className="reveal">{profile.name}</h1>
-        <p className="role reveal">
-          {role}
-          <span className="caret" />
-        </p>
-        <p className="tagline reveal">{profile.tagline}</p>
-        <div className="cta reveal">
-          <a href="#projects" className="btn btn-primary">
-            View my work <FiArrowRight />
-          </a>
-          <a href="#contact" className="btn btn-secondary">Contact me</a>
-        </div>
-        <div className="socials reveal">
+      <p className="hero-eyebrow reveal">
+        <span className="status-dot" /> {profile.name} · {profile.location}
+      </p>
+
+      <div className="hero-stack">
+        <h1 className="hero-title">
+          <span className="line line-1">From securing systems</span>
+          <span className="line line-2">to <em>building</em> smart ones.</span>
+        </h1>
+        <Ribbon onOpen={onOpen} />
+      </div>
+
+      <p className="hero-intro reveal">{profile.intro}</p>
+
+      <div className="hero-actions reveal">
+        <a href="#projects" className="btn btn-primary">See my work <FiArrowRight /></a>
+        <div className="socials">
           <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
           <a href={`mailto:${profile.email}`} aria-label="Email"><FiMail /></a>
         </div>
       </div>
 
-      <aside className="glance card reveal">
-        <p className="glance-title">At a glance</p>
-        <dl>
-          {glance.map((g) => (
-            <div key={g.label} className="glance-row">
-              <dt>{g.label}</dt>
-              <dd>{g.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </aside>
+      <a href="#about" className="scroll-hint">
+        <span>Scroll to explore</span>
+        <span className="mouse"><span /></span>
+      </a>
     </section>
   );
 }

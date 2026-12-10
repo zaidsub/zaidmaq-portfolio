@@ -3,11 +3,14 @@ import { Section } from "./Section";
 
 export function Ventures() {
   return (
-    <Section id="ventures" kicker="Ventures" title="Side work & ideas">
+    <Section id="ventures" kicker="Ventures" title={<>Side work & <em>ideas</em></>}>
       <div className="venture-grid">
         {ventures.map((v, i) => (
           <div key={v.title} className="card card-hover venture reveal" style={{ transitionDelay: `${i * 70}ms` }}>
-            <span className="status neutral">{v.tag}</span>
+            <div className="venture-top">
+              <span className="venture-num">0{i + 1}</span>
+              <span className="status">{v.tag}</span>
+            </div>
             <h3>{v.title}</h3>
             <p>{v.desc}</p>
           </div>
