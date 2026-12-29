@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useScroll } from "../hooks/useScroll";
+import { useContent } from "../content";
 
 const links = [
   { id: "about", label: "About" },
@@ -11,6 +12,7 @@ const links = [
 const ids = ["home", ...links.map((l) => l.id), "contact"];
 
 export function Nav() {
+  const { profile } = useContent();
   const { progress, active } = useScroll(ids);
   const [open, setOpen] = useState(false);
 
@@ -18,7 +20,7 @@ export function Nav() {
     <header className={`nav ${progress > 0.01 ? "scrolled" : ""}`}>
       <div className="nav-inner">
         <a href="#home" className="logo" onClick={() => setOpen(false)}>
-          <span className="logo-mark" />zaid<span className="logo-dot">.</span>
+          <span className="logo-mark" />{profile.shortName.toLowerCase()}<span className="logo-dot">.</span>
         </a>
         <nav className={`nav-pill ${open ? "open" : ""}`}>
           {links.map((l) => (

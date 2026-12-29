@@ -1,8 +1,9 @@
 import { FiAward } from "react-icons/fi";
-import { certifications, education } from "../data";
+import { useContent } from "../content";
 import { Section } from "./Section";
 
 export function Education() {
+  const { certifications, education } = useContent();
   return (
     <Section id="education" kicker="Education" title={<>Learning & <em>credentials</em></>}>
       <div className="edu-grid">

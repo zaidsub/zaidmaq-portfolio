@@ -1,10 +1,11 @@
 import { FiCpu, FiRadio, FiBarChart2, FiShield } from "react-icons/fi";
-import { about, glance, skills } from "../data";
+import { useContent } from "../content";
 import { Section } from "./Section";
 
 const icons = [FiCpu, FiRadio, FiBarChart2, FiShield];
 
 export function About() {
+  const { about, glance, skills } = useContent();
   return (
     <Section id="about" kicker="About" title={<>Security taught me how systems break. <em>Now I build them.</em></>}>
       <div className="about-grid">

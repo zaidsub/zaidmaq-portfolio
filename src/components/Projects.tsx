@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
-import { projects, type Project, type ProjectCategory } from "../data";
+import type { Project } from "../data";
+import { useContent } from "../content";
 import { Section } from "./Section";
 import { ProjectTile } from "./ProjectTile";
 
-type Filter = "All" | ProjectCategory;
+type Filter = string;
 type Props = { onOpen: (p: Project) => void };
 
 export function Projects({ onOpen }: Props) {
+  const { projects } = useContent();
   const categories = useMemo<Filter[]>(
     () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
-    []
+    [projects]
   );
   const [filter, setFilter] = useState<Filter>("All");
   const shown = filter === "All" ? projects : projects.filter((p) => p.category === filter);

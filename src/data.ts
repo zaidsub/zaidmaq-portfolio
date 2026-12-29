@@ -1,12 +1,80 @@
-// All site content lives here — edit this file to update the portfolio.
-// To use a real screenshot on a project, put the image in /public/projects/
-// and set `image: "/projects/your-file.jpg"` on that project.
+// Default site content and its types.
+// The live site reads content saved from the admin page (zaidmaq.com/admin).
+// These defaults are used until something has been saved there, and as a
+// fallback if the saved content can't be loaded.
 
-export const profile = {
+export type Profile = {
+  name: string;
+  shortName: string;
+  location: string;
+  intro: string;
+  email: string;
+  github: string;
+  linkedin: string;
+};
+
+export type Hero = {
+  line1: string;
+  line2: string;
+  /** Word or phrase inside line2 shown in blue italics. */
+  emphasis: string;
+};
+
+export type SkillGroup = { group: string; items: string[] };
+export type GlanceRow = { label: string; value: string };
+export type FocusItem = { title: string; desc: string };
+
+export type Experience = {
+  company: string;
+  role: string;
+  period?: string;
+  points: string[];
+};
+
+export type Project = {
+  title: string;
+  short: string; // short label for the hero ribbon and project cards
+  category: string;
+  context?: string;
+  desc: string;
+  role?: string[];
+  tags: string[];
+  highlight?: string;
+  status?: string;
+  link?: string;
+  image?: string;
+  tile: { bg: string; fg: string; icon: string };
+};
+
+export type Venture = { title: string; desc: string; tag: string };
+export type EducationItem = { school: string; degree: string; period: string };
+
+export type Content = {
+  profile: Profile;
+  hero: Hero;
+  about: { text: string; focus: FocusItem[] };
+  glance: GlanceRow[];
+  skills: SkillGroup[];
+  experience: Experience[];
+  projects: Project[];
+  ventures: Venture[];
+  education: EducationItem[];
+  certifications: string[];
+};
+
+export const PROJECT_CATEGORIES = ["AI & Agents", "IoT & Hardware", "Data & Strategy", "Product"];
+export const TILE_ICONS = ["cpu", "globe", "zap", "droplet", "camera", "navigation", "search", "share", "code", "database", "radio", "layers"];
+
+const hero: Hero = {
+  line1: "From securing systems",
+  line2: "to building smart ones.",
+  emphasis: "building",
+};
+
+const profile: Profile = {
   name: "Zaid Abdelqader",
   shortName: "Zaid",
   location: "Madrid, Spain",
-  headline: "AI & IoT builder with a security foundation",
   intro:
     "I started in cybersecurity and moved into AI, IoT and data. I now build agents, data pipelines and connected devices, and I design them to be secure from the start.",
   email: "zmqader214@gmail.com",
@@ -14,7 +82,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/zaid-abdelqader",
 };
 
-export const about = {
+const about: Content["about"] = {
   text: "I studied cybersecurity at Princess Sumaya University for Technology and worked as a security engineer. That taught me how systems break. Since then my interest has moved to how systems think and sense: AI agents, language models and IoT devices. I'm now doing a Master's in Computer Science & Business Technology at IE University in Madrid, where I work on both the technical build and the business case.",
   focus: [
     { title: "AI & Agents", desc: "LLM agents, RAG, NLP and computer vision, from prototype to working tool." },
@@ -24,7 +92,7 @@ export const about = {
   ],
 };
 
-export const skills: { group: string; items: string[] }[] = [
+const skills: SkillGroup[] = [
   { group: "AI & ML", items: ["Python", "PySpark", "pandas", "LLM agents", "RAG", "LDA topic modelling", "Word2Vec", "Computer vision", "MLX"] },
   { group: "IoT & Hardware", items: ["Raspberry Pi", "Sensors", "IoT data simulation"] },
   { group: "Data & Analytics", items: ["SQL", "Oracle", "GTFS", "Geospatial analysis", "Scenario modelling", "Power BI", "Excel"] },
@@ -32,22 +100,15 @@ export const skills: { group: string; items: string[] }[] = [
   { group: "Security & Cloud", items: ["AWS (EC2, S3, IAM, VPC)", "Wireshark", "Burp Suite", "SIEM"] },
 ];
 
-export const glance = [
+const glance: GlanceRow[] = [
   { label: "Now", value: "MSc Computer Science & Business Technology, IE University" },
   { label: "Building", value: "DEX, a local multi-agent AI assistant" },
   { label: "Focus", value: "AI · IoT · Data" },
   { label: "Foundation", value: "Cybersecurity (PSUT) · AWS certified" },
 ];
 
-export type Experience = {
-  company: string;
-  role: string;
-  period?: string;
-  points: string[];
-};
-
 // Add a `period` (e.g. "2024 – 2025") to any entry to show dates.
-export const experience: Experience[] = [
+const experience: Experience[] = [
   {
     company: "PwC Middle East",
     role: "Intern, Clients & Markets (IFS)",
@@ -75,24 +136,7 @@ export const experience: Experience[] = [
   },
 ];
 
-export type ProjectCategory = "AI & Agents" | "IoT & Hardware" | "Data & Strategy" | "Product";
-
-export type Project = {
-  title: string;
-  short: string; // short label for the hero ribbon
-  category: ProjectCategory;
-  context?: string;
-  desc: string;
-  role?: string[];
-  tags: string[];
-  highlight?: string;
-  status?: string;
-  link?: string;
-  image?: string;
-  tile: { bg: string; fg: string; icon: string };
-};
-
-export const projects: Project[] = [
+const projects: Project[] = [
   {
     title: "DEX: Personal AI Agent System",
     short: "DEX",
@@ -191,7 +235,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const ventures = [
+const ventures: Venture[] = [
   {
     title: "OTH: AI Governance Platform",
     desc: "A concept for one company-wide app, in the style of Odoo, that centralises a company's AI agents, LLMs and automations. The aim is to stop rogue agents and solve agent authentication.",
@@ -209,7 +253,7 @@ export const ventures = [
   },
 ];
 
-export const education = [
+const education: EducationItem[] = [
   {
     school: "IE University, Madrid",
     degree: "Master in Computer Science & Business Technology",
@@ -222,4 +266,17 @@ export const education = [
   },
 ];
 
-export const certifications = ["AWS Cloud Security", "AWS Cloud Foundations"];
+const certifications: string[] = ["AWS Cloud Security", "AWS Cloud Foundations"];
+
+export const defaultContent: Content = {
+  profile,
+  hero,
+  about,
+  glance,
+  skills,
+  experience,
+  projects,
+  ventures,
+  education,
+  certifications,
+};

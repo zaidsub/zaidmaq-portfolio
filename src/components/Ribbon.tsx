@@ -1,13 +1,18 @@
 import type { CSSProperties } from "react";
-import { projects, type Project } from "../data";
+import type { Project } from "../data";
+import { useContent } from "../content";
 import { ProjectTile } from "./ProjectTile";
 
 type Props = { onOpen: (p: Project) => void };
 
 /** A slowly rotating 3D ring of project tiles. Click a tile to open the project. */
 export function Ribbon({ onOpen }: Props) {
+  const { projects } = useContent();
+  if (projects.length === 0) return null;
   // Repeat the list so the ring stays full.
-  const items = [...projects, ...projects].slice(0, 14);
+  const items: Project[] = [];
+  while (items.length < 14) items.push(...projects);
+  items.length = 14;
   const n = items.length;
 
   return (

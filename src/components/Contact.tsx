@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { FiCheck, FiCopy, FiMail } from "react-icons/fi";
-import { profile } from "../data";
+import { useContent } from "../content";
 
 export function Contact() {
+  const { profile } = useContent();
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {

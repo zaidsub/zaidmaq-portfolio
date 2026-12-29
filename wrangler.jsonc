@@ -1,8 +1,21 @@
 {
   "name": "zaidmaq-portfolio",
+  "main": "./worker/index.ts",
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // These paths go through the Worker first (API, images, admin, and the
+    // home page so saved content can be injected). Everything else is static.
+    "run_worker_first": ["/", "/index.html", "/admin", "/admin/", "/api/*", "/img/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "CONTENT",
+      // Paste the ID of the KV namespace you create in the Cloudflare dashboard.
+      "id": "cffcd94c62bc4448a03551335f33b225"
+    }
+  ],
+  "observability": { "enabled": true }
 }

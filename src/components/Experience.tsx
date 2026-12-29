@@ -1,12 +1,13 @@
-import { experience } from "../data";
+import { useContent } from "../content";
 import { Section } from "./Section";
 
 export function Experience() {
+  const { experience } = useContent();
   return (
     <Section id="experience" kicker="Experience" title={<>Where I've <em>worked</em></>}>
       <ol className="exp-list">
         {experience.map((job, i) => (
-          <li key={job.company} className="exp-row reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+          <li key={`${job.company}-${i}`} className="exp-row reveal" style={{ transitionDelay: `${i * 80}ms` }}>
             <span className="exp-period">{job.period ?? ""}</span>
             <div className="exp-main">
               <h3>{job.role}</h3>
