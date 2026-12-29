@@ -22,6 +22,21 @@ Until you save something in the admin page, the site shows the defaults from `sr
 - Login uses a password plus a signed, HttpOnly, SameSite=Strict cookie that lasts 7 days. Failed logins are rate-limited (8 per 15 minutes per IP).
 - **Undo last save** restores the version from before your most recent save. **Download backup** saves the current content as JSON.
 
+## Development workflow
+
+`main` is protected. Every change goes through a branch and a pull request:
+
+1. `git checkout main && git pull`
+2. `git checkout -b feat/short-description` (or `fix/...`, `chore/...`)
+3. Make the change and commit in small steps.
+4. `git push -u origin feat/short-description`, then open a pull request on GitHub.
+5. **CI** (GitHub Actions) type-checks the site and Worker, builds the site, and validates the Worker bundle. Cloudflare also builds a preview version of the branch.
+6. Merge when CI is green. Merging to `main` deploys to zaidmaq.com.
+
+Content edits (text, projects, images) don't need any of this. Make them in the admin page.
+
+> Preview versions share the same KV storage as production. Don't save in the admin page of a preview build unless you mean to change the live site.
+
 ## Run locally
 
 ```bash
