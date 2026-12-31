@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
-import { FiChevronDown, FiChevronUp, FiCopy, FiPlus, FiTrash2, FiUpload, FiX } from "react-icons/fi";
+import {
+  FiChevronDown, FiChevronLeft, FiChevronRight, FiChevronUp, FiCopy, FiPlus, FiStar, FiTrash2, FiUpload, FiX,
+} from "react-icons/fi";
 import { api } from "./api";
 
 type FieldProps<T> = { label: string; value: T; onChange: (v: T) => void; hint?: string };
@@ -69,51 +71,77 @@ export function Color({ label, value, onChange }: FieldProps<string>) {
   );
 }
 
-export function ImageField({ label, value, onChange, notify }: FieldProps<string | undefined> & {
+/** Several images with upload, reorder and remove. The first image is the cover. */
+export function ImagesField({ label, value, onChange, notify }: FieldProps<string[]> & {
   notify: (msg: string, kind?: "ok" | "error") => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const images = value ?? [];
 
-  const pick = async (file?: File) => {
-    if (!file) return;
-    setBusy(true);
+  const pick = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const added: string[] = [];
+    const list = Array.from(files);
     try {
-      const { url } = await api.upload(file);
-      onChange(url);
-      notify("Image uploaded. Save to publish it.");
+      for (let i = 0; i < list.length; i++) {
+        setBusy(`Uploading ${i + 1} of ${list.length}…`);
+        const { url } = await api.upload(list[i]);
+        added.push(url);
+      }
+      notify(`${added.length} image${added.length > 1 ? "s" : ""} added. Save to publish.`);
     } catch (e) {
       notify((e as Error).message, "error");
     } finally {
-      setBusy(false);
+      if (added.length) onChange([...images, ...added]);
+      setBusy(null);
       if (input.current) input.current.value = "";
     }
   };
 
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= images.length) return;
+    const next = [...images];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+
+  const makeCover = (i: number) => onChange([images[i], ...images.filter((_, k) => k !== i)]);
+
   return (
     <div className="field">
       <span className="field-label">{label}</span>
-      <div className="image-field">
-        {value ? <img src={value} alt="" /> : <div className="image-empty">No image. The designed tile is shown.</div>}
-        <div className="image-actions">
-          <button type="button" className="abtn" disabled={busy} onClick={() => input.current?.click()}>
-            <FiUpload /> {busy ? "Uploading…" : value ? "Replace" : "Upload image"}
-          </button>
-          {value && (
-            <button type="button" className="abtn abtn-ghost" onClick={() => onChange(undefined)}>
-              <FiX /> Remove
-            </button>
-          )}
-        </div>
-        <input
-          ref={input}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-          hidden
-          onChange={(e) => pick(e.target.files?.[0])}
-        />
+      <div className="images-grid">
+        {images.map((src, i) => (
+          <div key={`${src}-${i}`} className="images-item">
+            <img src={src} alt="" />
+            {i === 0 && <span className="images-cover">Cover</span>}
+            <div className="images-actions">
+              <button type="button" title="Move left" onClick={() => move(i, -1)} disabled={i === 0}><FiChevronLeft /></button>
+              <button type="button" title="Move right" onClick={() => move(i, 1)} disabled={i === images.length - 1}><FiChevronRight /></button>
+              {i !== 0 && <button type="button" title="Make cover" onClick={() => makeCover(i)}><FiStar /></button>}
+              <button type="button" title="Remove" className="danger" onClick={() => onChange(images.filter((_, k) => k !== i))}><FiX /></button>
+            </div>
+          </div>
+        ))}
+        <button type="button" className="images-add" disabled={!!busy} onClick={() => input.current?.click()}>
+          <FiUpload />
+          <span>{busy ?? (images.length ? "Add more" : "Upload images")}</span>
+        </button>
       </div>
-      <span className="field-hint">PNG, JPG, WebP, GIF or AVIF, up to 5 MB. A 16:10 landscape image works best.</span>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+        hidden
+        onChange={(e) => pick(e.target.files)}
+      />
+      <span className="field-hint">
+        Select several at once if you like. The first image is the cover on the card; visitors scroll through all of them in the
+        project popup. PNG, JPG, WebP, GIF or AVIF, up to 5 MB each.
+      </span>
     </div>
   );
 }

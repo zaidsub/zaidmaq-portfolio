@@ -3,11 +3,11 @@ import {
   FiAward, FiBookOpen, FiBriefcase, FiDownload, FiExternalLink, FiGrid, FiImage, FiLogOut,
   FiRotateCcw, FiSave, FiStar, FiUser, FiZap,
 } from "react-icons/fi";
-import { defaultContent, PROJECT_CATEGORIES, TILE_ICONS, type Content, type Project } from "../data";
+import { defaultContent, PROJECT_CATEGORIES, projectImages, TILE_ICONS, type Content, type Project } from "../data";
 import { withDefaults } from "../content";
 import { ProjectTile } from "../components/ProjectTile";
 import { api, ApiError } from "./api";
-import { Color, ImageField, Lines, ListEditor, Row, Select, Tags, Text } from "./fields";
+import { Color, ImagesField, Lines, ListEditor, Row, Select, Tags, Text } from "./fields";
 import "./admin.css";
 
 type Status = "checking" | "login" | "setup" | "ready";
@@ -32,7 +32,7 @@ function clean(c: Content): Content {
     ...c,
     skills: c.skills.map((g) => ({ ...g, items: list(g.items) })),
     experience: c.experience.map((e) => ({ ...e, points: list(e.points) })),
-    projects: c.projects.map((p) => ({ ...p, tags: list(p.tags), role: list(p.role) })),
+    projects: c.projects.map((p) => ({ ...p, tags: list(p.tags), role: list(p.role), images: projectImages(p), image: undefined })),
     certifications: list(c.certifications),
   };
 }
@@ -351,6 +351,7 @@ function ProjectForm({ project: p, onChange: upd, notify }: {
   notify: (msg: string, kind?: "ok" | "error") => void;
 }) {
   const tile = p.tile ?? { bg: "#ffffff", fg: "#141414", icon: "cpu" };
+  const images = projectImages(p);
   return (
     <div className="project-form">
       <div className="project-form-fields">
@@ -370,8 +371,8 @@ function ProjectForm({ project: p, onChange: upd, notify }: {
           <Text label="Highlight" value={p.highlight ?? ""} onChange={(v) => upd({ ...p, highlight: v || undefined })} placeholder="A key number or result" />
           <Text label="Link" value={p.link ?? ""} onChange={(v) => upd({ ...p, link: v || undefined })} placeholder="https://github.com/…" />
         </Row>
-        <ImageField label="Screenshot" value={p.image} onChange={(v) => upd({ ...p, image: v })} notify={notify} />
-        {!p.image && (
+        <ImagesField label="Images" value={images} onChange={(v) => upd({ ...p, images: v, image: undefined })} notify={notify} />
+        {images.length === 0 && (
           <Row>
             <Color label="Tile background" value={tile.bg} onChange={(v) => upd({ ...p, tile: { ...tile, bg: v } })} />
             <Color label="Tile text" value={tile.fg} onChange={(v) => upd({ ...p, tile: { ...tile, fg: v } })} />
@@ -389,7 +390,7 @@ function ProjectForm({ project: p, onChange: upd, notify }: {
 
 function ImageLibrary({ content, notify }: { content: Content; notify: (m: string, k?: "ok" | "error") => void }) {
   const [images, setImages] = useState<{ url: string; name?: string; size?: number }[] | null>(null);
-  const used = useMemo(() => new Set(content.projects.map((p) => p.image).filter(Boolean)), [content]);
+  const used = useMemo(() => new Set(content.projects.flatMap((p) => projectImages(p))), [content]);
 
   const refresh = useCallback(() => {
     api.images().then((r) => setImages(r.images)).catch((e) => notify(e.message, "error"));
@@ -408,7 +409,7 @@ function ImageLibrary({ content, notify }: { content: Content; notify: (m: strin
   };
 
   return (
-    <Panel title="Image library" desc="Every image you've uploaded. Upload new ones from a project's Screenshot field.">
+    <Panel title="Image library" desc="Every image you've uploaded. Add new ones from a project's Images field.">
       {images === null ? (
         <div className="spinner" />
       ) : images.length === 0 ? (

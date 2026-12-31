@@ -37,7 +37,7 @@ export function Projects({ onOpen }: Props) {
         {shown.map((p, i) => (
           <button key={p.title} className="project fade-in" style={{ animationDelay: `${i * 50}ms` }} onClick={() => onOpen(p)}>
             <div className="project-visual">
-              <ProjectTile project={p} compact />
+              <ProjectTile project={p} compact showCount />
               <span className="project-open">View details <FiArrowUpRight /></span>
             </div>
             <div className="project-meta">
