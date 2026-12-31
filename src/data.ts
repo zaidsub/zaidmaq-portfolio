@@ -42,6 +42,9 @@ export type Project = {
   highlight?: string;
   status?: string;
   link?: string;
+  /** Gallery images, in order. The first one is the cover. */
+  images?: string[];
+  /** Older single-image field, still read for saved content. */
   image?: string;
   tile: { bg: string; fg: string; icon: string };
 };
@@ -61,6 +64,13 @@ export type Content = {
   education: EducationItem[];
   certifications: string[];
 };
+
+/** All images for a project, supporting the older single `image` field. */
+export function projectImages(p: Project): string[] {
+  const list = (p.images ?? []).filter(Boolean);
+  if (list.length > 0) return list;
+  return p.image ? [p.image] : [];
+}
 
 export const PROJECT_CATEGORIES = ["AI & Agents", "IoT & Hardware", "Data & Strategy", "Product"];
 export const TILE_ICONS = ["cpu", "globe", "zap", "droplet", "camera", "navigation", "search", "share", "code", "database", "radio", "layers"];

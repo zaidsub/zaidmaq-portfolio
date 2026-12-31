@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { FiArrowUpRight, FiX } from "react-icons/fi";
-import type { Project } from "../data";
+import { projectImages, type Project } from "../data";
+import { Gallery } from "./Gallery";
 import { ProjectTile } from "./ProjectTile";
 
 type Props = { project: Project | null; onClose: () => void };
@@ -18,12 +19,17 @@ export function ProjectModal({ project, onClose }: Props) {
   }, [project, onClose]);
 
   if (!project) return null;
+  const images = projectImages(project);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={project.title} onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose} aria-label="Close"><FiX /></button>
-        <div className="modal-visual"><ProjectTile project={project} /></div>
+        {images.length > 0 ? (
+          <Gallery key={project.title} images={images} title={project.title} />
+        ) : (
+          <div className="modal-visual"><ProjectTile project={project} /></div>
+        )}
         <div className="modal-body">
           {project.context && <p className="modal-context">{project.context}</p>}
           <h3>{project.title}</h3>
